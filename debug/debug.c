@@ -1,6 +1,6 @@
 #include <stdio.h>
 #include <stdlib.h>
-
+#include <string.h>
 const char* append(const char **a, const char *b) {
   const char *a_ptr = *a;
   const char *b_ptr = b;
@@ -43,5 +43,22 @@ void main(void) {
   const char *content = "data payload\0";
   const char *new = append(&content, " extend\n");
   printf("%s", new);
+
+
+
+  char *res = (char *)malloc(sizeof(char) * 10);
+
+  strcpy(res, "hi hello");
+
+
+  printf("%s\n", res);
+
+
+  free(res);
+
+
+  printf("%s\n", res);
+
+
    
 }

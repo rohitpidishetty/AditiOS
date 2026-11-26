@@ -166,21 +166,136 @@ static void terminal_write(const char* str)
 
 #include "utils/string.c"
 #include "drivers/keyboard.c"
+#include "lexer/token_struct.c"
+
+#define EOW '\0'
 
 
 
 
 
-static void command_execute(const char* cmd)
+static void command_execute(const char* command)
 {
-  if (string_compare(cmd, ""))
+  if (string_compare(command, ""))
     return;
-  const char *command = append(&cmd, "\n");
-  terminal_write(command);
+  const char *cmd = append(&command, "\n--WRITTEN TO INPUT--\n");
 
-   
+  terminal_write(cmd);
+
+
+
+    char buffer[128];
+    int buffer_size = sizeof(buffer) - 1;
+    int idx = 0;
+
+    Token tokens[1000];
+
+    while(*command) {
+        switch (*command) {
+            case ' ':
+            case '\t':
+            case '\n':
+            if (idx > 0)
+            {
+                buffer[idx] = EOW;
+
+                Token *tkn = (Token *)kmalloc(sizeof(Token));
+                tkn->word = (char *)kmalloc((sizeof(char) * idx) + 1);
+
+                tkn->type = TOKEN_WORD;
+                tkn->word = buffer;
+
+                terminal_write(tkn->word);
+                terminal_putchar('\n');
+
+                free(tkn);
+
+                buffer[0] = EOW; // Flush buffer
+                idx = 0;         // Reset index
+            }
+            break;
+
+            case '|':
+            // Pipe (|) or logical OR (||)
+            break;
+
+            case '>':
+            // Output redirection (>) or append (>>)
+            break;
+
+            case '<':
+            // Input redirection (<) or heredoc (<<)
+            break;
+
+            case '&':
+            // Background (&) or logical AND (&&)
+            break;
+
+            case ';':
+            // Command separator
+            break;
+
+            case '"':
+            // Double quotation
+            break;
+
+            case '\'':
+            // Single quotation
+            break;
+
+            case '\\':
+            // Escape character
+            break;
+
+            case '(':
+            // Subshell opening
+            break;
+
+            case ')':
+            // Subshell closing
+            break;
+
+            case '$':
+            // Variable or command expansion
+            break;
+
+            case '`':
+            // Command substitution
+            break;
+
+            case '#':
+            // Potential comment
+            break;
+
+           
+
+            default:
+            // Accumulate word characters into buffer
+            if (idx >= buffer_size){
+                terminal_write("Buff overflow");
+                return;
+            }
+            buffer[idx++] = (*command);
+            break;
+        }
+
+        command++;
+    
+       
+    }
+
+    buffer[idx] = EOW;
+    terminal_write(buffer);
+    terminal_putchar('\n');
+
+    buffer[0] = EOW; // Flush buffer
+    idx = 0;         // Reset index
+
+
 
 }
+
+
 
 /* ================= SHELL ================== */
 
