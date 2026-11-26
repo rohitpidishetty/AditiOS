@@ -6,6 +6,9 @@
 
 #define HEAP_SIZE 65536 // kb
 
+// #define NON_TERMINAL_MODE
+
+
 
 static unsigned char memory_buffer[HEAP_SIZE];
 
@@ -75,14 +78,57 @@ void *kmalloc(size_t size) {
 }
 
 
+void kfree(void *buffer_address) {
+
+  
+  alloc_block *temp = alloc_head;
+  
+  #ifdef NON_TERMINAL_MODE
+    while(temp != NULL) {
+      printf("\n-----------------------------\n");
+      printf("Block Address : %p\n", (void *)temp);
+      printf("Is Free       : %d\n", temp->is_free);
+      printf("Block Size    : %zu\n", temp->size);
+      printf("Next Block    : %p\n", (void *)temp->next);
+      printf("Data Address  : %p\n", (void *)(temp + 1));
+      printf("Block Data    : ");
+      unsigned char *data = (unsigned char *)(temp + 1);
+      for(size_t i = 0; i < temp->size; i++) 
+        printf("%c ", data[i]);
+      printf("\n");
+      temp = temp->next;
+    }
+    printf("\n-----------------------------\n");
+    #endif
+
+    while(temp != NULL) {
+      if((void*)buffer_address == (void *)(temp + 1) && temp->is_free == 0) {
+        unsigned char *data = (unsigned char *)(temp + 1);
+        for(size_t i = 0; i < temp->size; i++) 
+          data[i] = '\0';
+          temp->is_free = 1;
+        }
+      temp = temp->next;
+    }
+
+}
+
 void main() {
   printf("Lets work on kmalloc --\n");
 
-  char *buffer = (char *)kmalloc(sizeof(char) * 10);
+  char *buffer = (char *)kmalloc(sizeof(char) * 20);
   char *buffer2 = (char *)kmalloc(sizeof(char) * 10);
+  char *buffer3 = (char *)kmalloc(sizeof(char) * 10);
 
   strcpy(buffer, "testing data");
-    strcpy(buffer2, "testing data2");
+  strcpy(buffer2, "hi bro");
+  strcpy(buffer3, "noice");
   printf("%s\n", buffer);
-    printf("%s\n", buffer2);
+  printf("%s\n", buffer2);
+
+
+  kfree(buffer);
+
+
+   printf("%s ~\n", buffer);
 }

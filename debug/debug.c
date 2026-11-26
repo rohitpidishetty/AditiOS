@@ -57,7 +57,7 @@ void main(void) {
   free(res);
 
 
-  printf("%s\n", res);
+ 
 
 
    

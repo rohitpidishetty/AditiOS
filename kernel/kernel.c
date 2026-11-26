@@ -188,7 +188,7 @@ static void command_execute(const char* command)
     int buffer_size = sizeof(buffer) - 1;
     int idx = 0;
 
-    Token tokens[1000];
+    // Token tokens[1000];
 
     while(*command) {
         switch (*command) {
@@ -208,7 +208,7 @@ static void command_execute(const char* command)
                 terminal_write(tkn->word);
                 terminal_putchar('\n');
 
-                free(tkn);
+                kfree(tkn);
 
                 buffer[0] = EOW; // Flush buffer
                 idx = 0;         // Reset index
