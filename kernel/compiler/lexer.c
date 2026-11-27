@@ -6,19 +6,40 @@
 #define MAX_TOKENS 1000
 #endif
 
-size_t token_count = 0;
+static const char *token_map[] = {[TOKEN_WORD] = "TOKEN_WORD",
+                                  [TOKEN_STRING] = "TOKEN_STRING",
+                                  [TOKEN_PIPE] = "TOKEN_PIPE",
+                                  [TOKEN_AND] = "TOKEN_AND",
+                                  [TOKEN_OR] = "TOKEN_OR",
+                                  [TOKEN_BACKGROUND] = "TOKEN_BACKGROUND",
+                                  [TOKEN_SEMICOLON] = "TOKEN_SEMICOLON",
+                                  [TOKEN_DOUBLE_SEMICOLON] = "TOKEN_DOUBLE_SEMICOLON",
+                                  [TOKEN_REDIRECT_IN] = "TOKEN_REDIRECT_IN",
+                                  [TOKEN_REDIRECT_OUT] = "TOKEN_REDIRECT_OUT",
+                                  [TOKEN_REDIRECT_APPEND] = "TOKEN_REDIRECT_APPEND",
+                                  [TOKEN_HEREDOC] = "TOKEN_HEREDOC",
+                                  [TOKEN_HEREDOC_STRIP] = "TOKEN_HEREDOC_STRIP",
+                                  [TOKEN_REDIRECT_DUP_IN] = "TOKEN_REDIRECT_DUP_IN",
+                                  [TOKEN_REDIRECT_DUP_OUT] = "TOKEN_REDIRECT_DUP_OUT",
+                                  [TOKEN_REDIRECT_READ_WRITE] = "TOKEN_REDIRECT_READ_WRITE",
+                                  [TOKEN_REDIRECT_CLOBBER] = "TOKEN_REDIRECT_CLOBBER",
+                                  [TOKEN_LEFT_PAREN] = "TOKEN_LEFT_PAREN",
+                                  [TOKEN_RIGHT_PAREN] = "TOKEN_RIGHT_PAREN",
+                                  [TOKEN_IO_NUMBER] = "TOKEN_IO_NUMBER",
+                                  [TOKEN_NEWLINE] = "TOKEN_NEWLINE",
+                                  [TOKEN_EOF] = "TOKEN_EOF",
+                                  [TOKEN_ERROR] = "TOKEN_ERROR"};
 
-static void add_token(TokenType type, const char *word, size_t len, Token *tokens[]) {
-
-    if (token_count >= MAX_TOKENS)
+void add_token(TokenType type, const char *word, size_t len, Token *tokens[], size_t *token_count) {
+    if (*token_count >= MAX_TOKENS)
         return;
 
-    Token *tkn = (Token *)kmalloc(sizeof(Token));
+    Token *tkn = kmalloc(sizeof(Token));
 
     if (tkn == NULL)
         return;
 
-    tkn->word = (char *)kmalloc(len + 1);
+    tkn->word = kmalloc(len + 1);
 
     if (tkn->word == NULL) {
         kfree(tkn);
@@ -32,10 +53,10 @@ static void add_token(TokenType type, const char *word, size_t len, Token *token
     tkn->word[len] = '\0';
     tkn->type = type;
 
-    tokens[token_count++] = tkn;
+    tokens[(*token_count)++] = tkn;
 }
 
-static void lexer(Token *token[], const char *command) {
+size_t lexer(Token *token[], const char *command, size_t *token_count) {
     char buffer[128];
     int buffer_size = sizeof(buffer) - 1;
     int idx = 0;
@@ -47,7 +68,7 @@ static void lexer(Token *token[], const char *command) {
             case '\n':
 
                 if (idx > 0) {
-                    add_token(TOKEN_WORD, buffer, idx, token);
+                    add_token(TOKEN_WORD, buffer, idx, token, token_count);
 
                     buffer[0] = '\0';
                     idx = 0;
@@ -57,42 +78,42 @@ static void lexer(Token *token[], const char *command) {
 
             case '|':
                 if ((*(command + 1)) == '|') {
-                    add_token(TOKEN_OR, "||", 2, token);
+                    add_token(TOKEN_OR, "||", 2, token, token_count);
                     command += 2;
                     continue;
                 }
-                add_token(TOKEN_PIPE, "|", 1, token);
+                add_token(TOKEN_PIPE, "|", 1, token, token_count);
                 break;
 
             case '>':
                 if ((*(command + 1)) == '>') {
-                    add_token(TOKEN_REDIRECT_APPEND, ">>", 2, token);
+                    add_token(TOKEN_REDIRECT_APPEND, ">>", 2, token, token_count);
                     command += 2;
                     continue;
                 }
-                add_token(TOKEN_REDIRECT_OUT, ">", 1, token);
+                add_token(TOKEN_REDIRECT_OUT, ">", 1, token, token_count);
                 break;
 
             case '<':
                 if ((*(command + 1)) == '<') {
-                    add_token(TOKEN_HEREDOC, "<<", 2, token);
+                    add_token(TOKEN_HEREDOC, "<<", 2, token, token_count);
                     command += 2;
                     continue;
                 }
-                add_token(TOKEN_REDIRECT_IN, "<", 1, token);
+                add_token(TOKEN_REDIRECT_IN, "<", 1, token, token_count);
                 break;
 
             case '&':
                 if ((*(command + 1)) == '&') {
-                    add_token(TOKEN_AND, "&&", 2, token);
+                    add_token(TOKEN_AND, "&&", 2, token, token_count);
                     command += 2;
                     continue;
                 }
-                add_token(TOKEN_BACKGROUND, "&", 1, token);
+                add_token(TOKEN_BACKGROUND, "&", 1, token, token_count);
                 break;
 
             case ';':
-                add_token(TOKEN_SEMICOLON, ";", 1, token);
+                add_token(TOKEN_SEMICOLON, ";", 1, token, token_count);
                 break;
 
             case '"': {
@@ -109,7 +130,7 @@ static void lexer(Token *token[], const char *command) {
                     }
 
                     if (start >= BUFFER_SIZE - 1)
-                        return;
+                        return -1;
 
                     quote_buffer[start++] = *command;
                     command++;
@@ -117,12 +138,12 @@ static void lexer(Token *token[], const char *command) {
 
                 if (*command != '"') {
                     terminal_write("Syntax Error: Unclosed double quote\n");
-                    return;
+                    return -1;
                 }
 
                 quote_buffer[start] = '\0';
 
-                add_token(TOKEN_STRING, quote_buffer, start, token);
+                add_token(TOKEN_STRING, quote_buffer, start, token, token_count);
 
                 command++;
                 continue;
@@ -138,7 +159,7 @@ static void lexer(Token *token[], const char *command) {
                 while (*command && *command != '\'') {
 
                     if (start >= BUFFER_SIZE - 1)
-                        return;
+                        return -1;
 
                     quote_buffer[start++] = *command;
                     command++;
@@ -146,12 +167,12 @@ static void lexer(Token *token[], const char *command) {
 
                 if (*command != '\'') {
                     terminal_write("Syntax Error: Unclosed single quote\n");
-                    return;
+                    return -1;
                 }
 
                 quote_buffer[start] = '\0';
 
-                add_token(TOKEN_STRING, quote_buffer, start, token);
+                add_token(TOKEN_STRING, quote_buffer, start, token, token_count);
 
                 command++;
                 continue;
@@ -163,11 +184,11 @@ static void lexer(Token *token[], const char *command) {
 
                 if (*command == '\0') {
                     terminal_write("Syntax Error: Trailing escape character\n");
-                    return;
+                    return -1;
                 }
 
                 if (idx >= buffer_size - 1)
-                    return;
+                    return -1;
 
                 buffer[idx++] = *command;
                 command++;
@@ -194,7 +215,7 @@ static void lexer(Token *token[], const char *command) {
                 // Accumulate word characters into buffer
                 if (idx >= buffer_size) {
                     terminal_write("Buff overflow");
-                    return;
+                    return -1;
                 }
                 buffer[idx++] = (*command);
                 break;
@@ -203,8 +224,11 @@ static void lexer(Token *token[], const char *command) {
         command++;
     }
 
-    add_token(TOKEN_WORD, buffer, idx, token);
+    if (idx > 0) {
 
+        add_token(TOKEN_WORD, buffer, idx, token, token_count);
+    }
     buffer[0] = EOW; // Flush buffer
     idx = 0;         // Reset index
+    return 0;
 }

@@ -121,29 +121,23 @@ static void terminal_write(const char *str) {
 
 #include "utils/string.c"
 #include "drivers/keyboard.c"
-#include "lexer/token_struct.c"
-#include "lexer/lexer.c"
+#include "compiler/enum/token.c"
+#include "compiler/lexer.c"
+#include "compiler/parser.c"
+#include "compiler/enum/node.c"
 
 #define EOW '\0'
 #define MAX_TOKENS 1000
 
-
-
 static void execute_command(const char *command) {
-    if (string_compare(command, "")) 
+    if (string_compare(command, ""))
         return;
-    
 
-    static Token *tokens[MAX_TOKENS];
+    Token *tokens[MAX_TOKENS] = {0};
+    size_t token_count = 0;
 
-    lexer(tokens, command);
-
-    for (size_t i = 0; i < token_count; i++) {
-        terminal_write(token_map[tokens[i]->type]);
-        terminal_putchar(' ');
-        terminal_write(tokens[i]->word);
-        terminal_putchar('\n');
-    }
+    lexer(tokens, command, &token_count);
+    parser(tokens, token_count);
 }
 
 /* ================= SHELL ================== */
