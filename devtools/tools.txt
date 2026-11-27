@@ -10,3 +10,9 @@ sudo apt install -y \
     xorriso \
     qemu-system-x86 \
     make
+
+
+Format to make code prettie: 
+Run in terminal
+
+find . -type f -name "*.c" -exec clang-format -i {} +

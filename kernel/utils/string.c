@@ -1,10 +1,8 @@
 #include "../memory/heap.h"
 #include <stddef.h>
 
-static int string_compare(const char* a, const char* b)
-{
-    while (*a && *b)
-    {
+static int string_compare(const char *a, const char *b) {
+    while (*a && *b) {
         if (*a != *b)
             return 0;
         a++;
@@ -14,8 +12,7 @@ static int string_compare(const char* a, const char* b)
     return *a == '\0' && *b == '\0';
 }
 
-static void print_prompt(void)
-{
+static void print_prompt(void) {
     terminal_color = COLOR_GREEN;
     terminal_write("root@AditiOS");
 
@@ -23,17 +20,17 @@ static void print_prompt(void)
     terminal_write(":~$ ");
 }
 
-
-
-const char* append(const char **a, const char *b) {
+const char *append(const char **a, const char *b) {
 
     const char *a_ptr = *a;
     const char *b_ptr = b;
 
     size_t len = 0;
 
-    while (*a_ptr++) len++;
-    while (*b_ptr++) len++;
+    while (*a_ptr++)
+        len++;
+    while (*b_ptr++)
+        len++;
 
     char *temp = kmalloc(len + 1);
 
