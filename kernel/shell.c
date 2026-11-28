@@ -12,11 +12,9 @@ typedef unsigned int u32;
 #define KEYBOARD_DATA_PORT 0x60
 #define KEYBOARD_STATUS_PORT 0x64
 
-
 static u32 row = 0;
 static u32 column = 0;
 u8 terminal_color = COLOR_WHITE;
-
 
 static u16 vga_entry(char c, u8 color) { return (u16)c | ((u16)color << 8); }
 

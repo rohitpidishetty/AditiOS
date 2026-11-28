@@ -10,9 +10,6 @@
 #define MAX_TOKENS 1000
 #endif
 
-
-
-
 static const char *token_map[] = {[TOKEN_WORD] = "TOKEN_WORD",
                                   [TOKEN_STRING] = "TOKEN_STRING",
                                   [TOKEN_PIPE] = "TOKEN_PIPE",

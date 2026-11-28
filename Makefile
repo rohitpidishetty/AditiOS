@@ -21,13 +21,7 @@ LDFLAGS = -m elf_i386 \
 KERNEL = kernel.elf
 ISO = AditiOS.iso
 
-SOURCES = kernel/kernel.c \
-          kernel/memory/heap.c \
-					kernel/shell.c \
-					kernel/drivers/keyboard.c \
-					kernel/compiler/lexer.c \
-					kernel/compiler/parser.c \
-					kernel/utils/string.c
+SOURCES = $(shell find kernel -type f -name '*.c')
 
 OBJECTS = $(SOURCES:.c=.o)
 

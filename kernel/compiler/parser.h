@@ -6,7 +6,7 @@
 #include "enum/token.h"
 #include "enum/node.h"
 
-/* AST structure */
+
 typedef struct ast_node {
     ast_node_type node_type;
     size_t argc;
@@ -16,10 +16,9 @@ typedef struct ast_node {
     struct ast_node *right;
 } ASTnode;
 
-/* Parser configuration */
+
 #define MAX_PRECEDENCE 5
 
-/* Public functions */
 int get_precedence(TokenType type);
 
 ASTnode *create_non_terminal_node(TokenType type);
@@ -33,5 +32,7 @@ ASTnode *create_terminal_node(
 ASTnode *parser(Token *tokens[], size_t token_count);
 
 void ast_print(ASTnode *node, size_t depth);
+
+void mem_clean_up(ASTnode *ast);
 
 #endif

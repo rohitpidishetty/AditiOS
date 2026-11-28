@@ -1,7 +1,7 @@
-#include <stddef.h>
 #include "string.h"
-#include "../shell.h"
 #include "../memory/heap.h"
+#include "../shell.h"
+#include <stddef.h>
 
 int string_compare(const char *a, const char *b) {
   while (*a && *b) {

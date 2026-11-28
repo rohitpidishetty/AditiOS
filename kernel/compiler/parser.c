@@ -1,8 +1,8 @@
 #include <stddef.h>
 
-#include "parser.h"
 #include "../memory/heap.h"
 #include "../shell.h"
+#include "parser.h"
 
 /**
  * R: Rank
@@ -14,9 +14,6 @@
     | |         | 3 |         |
     | > >> <    | 4 | Highest |
  */
-
-
-
 
 static const int precedence[] = {[TOKEN_SEMICOLON] = 1,
                                  [TOKEN_BACKGROUND] = 1,
@@ -131,7 +128,7 @@ static ASTnode *parse_expression(Token *tokens[], size_t start, size_t end) {
 
   size_t operator_index = find_operator(tokens, start, end);
 
-  if (operator_index == end) 
+  if (operator_index == end)
     return create_terminal_node(tokens, start, end); // Single command (No Tree Required)
 
   ASTnode *node = create_non_terminal_node(tokens[operator_index]->type);
@@ -217,4 +214,22 @@ void ast_print(ASTnode *node, size_t depth) {
 
   ast_print(node->left, depth + 1);
   ast_print(node->right, depth + 1);
+}
+
+void mem_clean_up(ASTnode *ast) {
+  if (ast == NULL) {
+    return;
+  }
+  
+  mem_clean_up(ast->left);
+  mem_clean_up(ast->right);
+
+  if (ast->argv != NULL) {
+    for (size_t idx = 0; idx < ast->argc; idx++)
+      kfree(ast->argv[idx]);
+
+    kfree(ast->argv);
+  }
+
+  kfree(ast);
 }

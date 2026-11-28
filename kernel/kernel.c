@@ -1,25 +1,23 @@
 /* AditiOS (v0.1.0)
  * Interactive Kernel Terminal */
 
-
-#include <stdint.h>
 #include <stddef.h>
+#include <stdint.h>
 
-#include "shell.h" /* Load Shell */
-#include "memory/heap.h"
 #include "compiler/enum/node.h"
 #include "compiler/enum/token.h"
-#include "drivers/keyboard.h"
 #include "compiler/lexer.h"
 #include "compiler/parser.h"
+#include "drivers/keyboard.h"
+#include "evaluator/executor.h"
+#include "memory/heap.h"
+#include "shell.h" /* Load Shell */
 #include "utils/string.h"
 
-
 #define INPUT_SIZE 128
+
 static char input[INPUT_SIZE];
 static unsigned int input_length = 0;
-static unsigned char terminal_color = 0x0F;
-
 
 static void execute_command(const char *command) {
   if (string_compare(command, ""))
@@ -30,10 +28,13 @@ static void execute_command(const char *command) {
 
   lexer(tokens, command, &token_count);
   ASTnode *ast = parser(tokens, token_count);
-
-  if (ast != NULL) {
-    ast_print(ast, 0);
-  }
+  /**
+   * if (ast != NULL) {
+   *   ast_print(ast, 0);
+   * }
+   */
+  executor(ast);
+  mem_clean_up(ast);
 }
 
 static void shell_start(void) {
@@ -69,7 +70,7 @@ static void shell_start(void) {
 
 void aditi_kernel(void) {
   terminal_clear();
-  terminal_color = 0x0F;
+
   terminal_write("\n");
   terminal_write("    Welcome to AditiOS (v0.1.0)\n");
   terminal_write("\n");
