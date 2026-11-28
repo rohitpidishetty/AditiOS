@@ -1,9 +1,12 @@
+#include "keyboard.h"
+static int shift_pressed = 0;
+
 /* ================= (KEYBOARD DRIVER | PS/2 Scan Code Set 1) ================== */
 
 static inline u8 inb(u16 port) {
-    u8 value;
-    __asm__ volatile("inb %1, %0" : "=a"(value) : "Nd"(port));
-    return value;
+  u8 value;
+  __asm__ volatile("inb %1, %0" : "=a"(value) : "Nd"(port));
+  return value;
 }
 
 static const char normal_map[128] = {
@@ -45,33 +48,33 @@ static const char shift_map[128] = {
 
     [0x33] = '<', [0x34] = '>', [0x35] = '?'};
 
-static char keyboard_read_char(void) {
-    while (1) {
-        /* Wait until keyboard data is available */
-        if (!(inb(KEYBOARD_STATUS_PORT) & 1))
-            continue;
+char keyboard_read_char(void) {
+  while (1) {
+    /* Wait until keyboard data is available */
+    if (!(inb(KEYBOARD_STATUS_PORT) & 1))
+      continue;
 
-        u8 scancode = inb(KEYBOARD_DATA_PORT);
+    u8 scancode = inb(KEYBOARD_DATA_PORT);
 
-        /* Left or right shift pressed */
-        if (scancode == 0x2A || scancode == 0x36) {
-            shift_pressed = 1;
-            continue;
-        }
-
-        /* Left or right shift released */
-        if (scancode == 0xAA || scancode == 0xB6) {
-            shift_pressed = 0;
-            continue;
-        }
-
-        /* Ignore other key releases & extended keys for now */
-        if (scancode & 0x80 || scancode >= 128)
-            continue;
-
-        char c = shift_pressed ? shift_map[scancode] : normal_map[scancode];
-
-        if (c != '\0')
-            return c;
+    /* Left or right shift pressed */
+    if (scancode == 0x2A || scancode == 0x36) {
+      shift_pressed = 1;
+      continue;
     }
+
+    /* Left or right shift released */
+    if (scancode == 0xAA || scancode == 0xB6) {
+      shift_pressed = 0;
+      continue;
+    }
+
+    /* Ignore other key releases & extended keys for now */
+    if (scancode & 0x80 || scancode >= 128)
+      continue;
+
+    char c = shift_pressed ? shift_map[scancode] : normal_map[scancode];
+
+    if (c != '\0')
+      return c;
+  }
 }

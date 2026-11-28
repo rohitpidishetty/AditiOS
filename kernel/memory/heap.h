@@ -4,7 +4,6 @@
 #include <stddef.h>
 
 void *kmalloc(size_t size);
-
-void kfree(void *buffer);
+void kfree(void *ptr);
 
 #endif

@@ -1,5 +1,5 @@
 *.iso
-/isodir
+/isodir/
 *.o
 *.elf
 *.exe

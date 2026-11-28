@@ -1,53 +1,55 @@
-#include "../memory/heap.h"
 #include <stddef.h>
+#include "string.h"
+#include "../shell.h"
+#include "../memory/heap.h"
 
-static int string_compare(const char *a, const char *b) {
-    while (*a && *b) {
-        if (*a != *b)
-            return 0;
-        a++;
-        b++;
-    }
+int string_compare(const char *a, const char *b) {
+  while (*a && *b) {
+    if (*a != *b)
+      return 0;
+    a++;
+    b++;
+  }
 
-    return *a == '\0' && *b == '\0';
+  return *a == '\0' && *b == '\0';
 }
 
-static void print_prompt(void) {
-    terminal_color = COLOR_GREEN;
-    terminal_write("root@AditiOS");
+void print_prompt(void) {
+  terminal_color = COLOR_GREEN;
+  terminal_write("root@AditiOS");
 
-    terminal_color = COLOR_WHITE;
-    terminal_write(":~$ ");
+  terminal_color = COLOR_WHITE;
+  terminal_write(":~$ ");
 }
 
 const char *append(const char **a, const char *b) {
 
-    const char *a_ptr = *a;
-    const char *b_ptr = b;
+  const char *a_ptr = *a;
+  const char *b_ptr = b;
 
-    size_t len = 0;
+  size_t len = 0;
 
-    while (*a_ptr++)
-        len++;
-    while (*b_ptr++)
-        len++;
+  while (*a_ptr++)
+    len++;
+  while (*b_ptr++)
+    len++;
 
-    char *temp = kmalloc(len + 1);
+  char *temp = kmalloc(len + 1);
 
-    if (temp == NULL)
-        return NULL;
+  if (temp == NULL)
+    return NULL;
 
-    char *temp_ptr = temp;
+  char *temp_ptr = temp;
 
-    a_ptr = *a;
+  a_ptr = *a;
 
-    while (*a_ptr)
-        *temp_ptr++ = *a_ptr++;
+  while (*a_ptr)
+    *temp_ptr++ = *a_ptr++;
 
-    while (*b)
-        *temp_ptr++ = *b++;
+  while (*b)
+    *temp_ptr++ = *b++;
 
-    *temp_ptr = '\0';
+  *temp_ptr = '\0';
 
-    return temp;
+  return temp;
 }

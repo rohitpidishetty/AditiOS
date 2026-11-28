@@ -22,9 +22,14 @@ KERNEL = kernel.elf
 ISO = AditiOS.iso
 
 SOURCES = kernel/kernel.c \
-          kernel/memory/heap.c
+          kernel/memory/heap.c \
+					kernel/shell.c \
+					kernel/drivers/keyboard.c \
+					kernel/compiler/lexer.c \
+					kernel/compiler/parser.c \
+					kernel/utils/string.c
 
-OBJECTS = kernel.o heap.o
+OBJECTS = $(SOURCES:.c=.o)
 
 all: $(ISO)
 
