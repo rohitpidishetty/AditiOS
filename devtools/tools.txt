@@ -12,7 +12,7 @@ sudo apt install -y \
     make
 
 
-Format to make code prettie: 
+Format to make code prettier: 
 Run in terminal
 
 find . -type f -name "*.c" -exec clang-format -i {} +
