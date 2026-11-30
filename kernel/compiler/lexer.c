@@ -32,7 +32,9 @@ static const char *token_map[] = {[TOKEN_WORD] = "TOKEN_WORD",
                                   [TOKEN_IO_NUMBER] = "TOKEN_IO_NUMBER",
                                   [TOKEN_NEWLINE] = "TOKEN_NEWLINE",
                                   [TOKEN_EOF] = "TOKEN_EOF",
-                                  [TOKEN_ERROR] = "TOKEN_ERROR"};
+                                  [TOKEN_ERROR] = "TOKEN_ERROR",
+                                  [TOKEN_LPAREN] = "TOKEN_LPAREN",
+                                  [TOKEN_RPAREN] = "TOKEN_RPAREN"};
 
 void add_token(TokenType type, const char *word, size_t len, Token *tokens[], size_t *token_count) {
   if (*token_count >= MAX_TOKENS)
@@ -198,6 +200,24 @@ size_t lexer(Token *token[], const char *command, size_t *token_count) {
         buffer[idx++] = *command;
         break;
       }
+
+      case '(':
+        if (idx > 0) {
+          add_token(TOKEN_WORD, buffer, idx, token, token_count);
+          buffer[0] = EOW; // Flush buffer
+          idx = 0;
+        }
+        add_token(TOKEN_LPAREN, "(", 1, token, token_count);
+        break;
+
+      case ')':
+        if (idx > 0) {
+          add_token(TOKEN_WORD, buffer, idx, token, token_count);
+          buffer[0] = EOW; // Flush buffer
+          idx = 0;
+        }
+        add_token(TOKEN_RPAREN, ")", 1, token, token_count);
+        break;
 
       default:
         // Accumulate word characters into buffer

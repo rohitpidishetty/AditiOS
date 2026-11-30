@@ -27,12 +27,13 @@ static void execute_command(const char *command) {
   size_t token_count = 0;
 
   lexer(tokens, command, &token_count);
+
   ASTnode *ast = parser(tokens, token_count);
-  /**
-   * if (ast != NULL) {
-   *   ast_print(ast, 0);
-   * }
-   */
+
+  // if (ast != NULL) {
+  //   ast_print(ast, 0);
+  // }
+
   executor(ast);
   mem_clean_up(ast);
 }

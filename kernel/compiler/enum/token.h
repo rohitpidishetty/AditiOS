@@ -24,7 +24,9 @@ typedef enum {
   TOKEN_IO_NUMBER,           // 2 in 2>error.txt
   TOKEN_NEWLINE,             // \n
   TOKEN_EOF,                 // End of input
-  TOKEN_ERROR
+  TOKEN_ERROR,
+  TOKEN_LPAREN,              // (
+  TOKEN_RPAREN               // )
 
 } TokenType;
 

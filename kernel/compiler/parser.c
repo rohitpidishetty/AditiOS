@@ -220,7 +220,7 @@ void mem_clean_up(ASTnode *ast) {
   if (ast == NULL) {
     return;
   }
-  
+
   mem_clean_up(ast->left);
   mem_clean_up(ast->right);
 
