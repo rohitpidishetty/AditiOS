@@ -1,10 +1,10 @@
 #include "echo.h"
 #include "../../shell.h"
+#include "../math/math.h"
 
 char *solve_equation(char *expression) {
-  // 1. Lexer
-  // 2. Parser
-  // 3. Evaluator
+
+  evaluate_expression(expression);
   return "100\0";
 }
 
