@@ -1,12 +1,18 @@
 #include "echo.h"
 #include "../../shell.h"
+#include "../../utils/string.h"
 #include "../math/math.h"
 
 char *solve_equation(char *expression) {
-
   double res = evaluate_expression(expression);
-  //  Double to String
-  return "100\0";
+
+  char *sol = kmalloc(32);
+  if (sol == NULL)
+    return NULL;
+
+  double_to_string(res, sol, 2);
+
+  return sol;
 }
 
 int echo(size_t argc, char **argv) {
@@ -54,6 +60,7 @@ int echo(size_t argc, char **argv) {
       }
 
       expression[index] = '\0';
+
       terminal_write(solve_equation(expression));
       terminal_putchar(' ');
       idx--;
