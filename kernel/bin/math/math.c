@@ -3,7 +3,7 @@
 #include "../../shell.h"
 #include <stdbool.h>
 
-// ###########################LEXER################################
+// ###########################(LEXER)################################
 
 #define MAX_MATH_TOKENS 100
 
@@ -144,7 +144,7 @@ void math_lexer(char *expression, int length) {
   extract_number(number_buffer, &number_buffer_idx, &signed_num);
 }
 
-// ###########################PARSER################################
+// ###########################(PARSER)################################
 
 /*
  * Operator Precedence (Highest to Lowest)
@@ -171,16 +171,16 @@ const int math_precedence_rank[] = {['*'] = 2, ['/'] = 2, ['+'] = 3, ['-'] = 3};
  */
 
 typedef struct math_ast {
-  math_token token;
+  math_token *token;
   struct math_ast *left;
   struct math_ast *right;
 } math_ast;
 
-void math_expression_ast(int lb, int rb) {
+math_ast *math_expression_ast(int lb, int rb) {
   // find the operator with least precedence.
   int least_precedence_idx = -1;
   int least_precedence = 4; // MAX than math_precedence_rank['+'] : 3
-  math_token token;
+  math_token *token;
 
   int paren_count = 0;
   for (int idx = rb; idx >= lb; idx--) {
@@ -195,27 +195,47 @@ void math_expression_ast(int lb, int rb) {
     if (paren_count > 0)
       continue;
 
-    if (math_tkns[idx]->type == OPERATOR) {
-      if (math_precedence_rank[math_tkns[idx]->word[0]] < least_precedence) {
-        least_precedence = math_precedence_rank[math_tkns[idx]->word[0]];
-        least_precedence_idx = idx;
-        token = math_tkns[idx];
-      }
-    }
-
-    if (least_precedence_idx == -1) {
-      // Evaluate whole expression
-      if (lb == rb) {
-        // Evaluate whole expression: single operand.
-        return NULL;
-      }
-      // Invalid expression or unsupported syntax.
-      return NULL;
+    if ((math_tkns[idx]->type == OPERATOR) &&
+        (math_precedence_rank[math_tkns[idx]->word[0]] < least_precedence)) {
+      least_precedence = math_precedence_rank[math_tkns[idx]->word[0]];
+      least_precedence_idx = idx;
+      token = math_tkns[idx];
     }
   }
+
+  if (least_precedence_idx == -1) {
+    // Evaluate whole expression
+    if (lb == rb) {
+      // Evaluate whole expression: single operand.
+      math_ast *node = (math_ast *)kmalloc(sizeof(math_ast));
+      if (node == NULL)
+        return NULL;
+
+      node->token = math_tkns[lb];
+      node->left = NULL;
+      node->right = NULL;
+      return node;
+    }
+
+    // Handle enclosing parentheses.
+    if (math_tkns[lb]->type == L_PAREN && math_tkns[rb]->type == R_PAREN)
+      return math_expression_ast(lb + 1, rb - 1);
+
+    // Invalid expression or unsupported syntax.
+    return NULL;
+  }
+
+  math_ast *m_ast = (math_ast *)kmalloc(sizeof(math_ast));
+  if (m_ast == NULL)
+    return NULL;
+
+  m_ast->token = token;
+  m_ast->left = math_expression_ast(lb, least_precedence_idx - 1);
+  m_ast->right = math_expression_ast(least_precedence_idx + 1, rb);
+  return m_ast;
 }
 
-void math_parser() {
+math_ast *math_parser() {
   // echo ((123--34)*-54+654)
   // Stripping external parenthesis ( & )
   int left_bound = 0;
@@ -225,17 +245,39 @@ void math_parser() {
     right_bound--;
   }
   // echo ( 123 - -34 ) * -54 + 654
-  math_expression_ast(left_bound, right_bound);
+  math_ast *ast = math_expression_ast(left_bound, right_bound);
+  if (ast == NULL)
+    return NULL;
+  return ast;
 }
 
-char *evaluate_expression(char *expression) {
+// ###########################(EVALUATOR)################################
+
+void trace_tree(math_ast *ast) {
+  if (ast == NULL) {
+    return;
+  }
+
+  trace_tree(ast->left);
+  trace_tree(ast->right);
+  terminal_write(ast->token->word);
+  terminal_putchar('\n');
+}
+
+double math_evaluator(math_ast *ast) {
+  trace_tree(ast);
+  return 1.0;
+}
+
+double evaluate_expression(char *expression) {
   int length = 0;
   while (expression[length] != '\0')
     length++;
   // 1. Lexer
   math_lexer(expression, length);
   // 2. Parser
-  math_parser();
+  math_ast *ast = math_parser();
   // 3. Evaluator
-  return "0\0";
+  double result = math_evaluator(ast);
+  return result;
 }

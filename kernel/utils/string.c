@@ -53,3 +53,7 @@ const char *append(const char **a, const char *b) {
 
   return temp;
 }
+
+// string_to_double()
+
+// double_to_string()

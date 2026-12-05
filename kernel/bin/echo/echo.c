@@ -4,7 +4,8 @@
 
 char *solve_equation(char *expression) {
 
-  evaluate_expression(expression);
+  double res = evaluate_expression(expression);
+  //  Double to String
   return "100\0";
 }
 
