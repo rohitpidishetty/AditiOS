@@ -9,24 +9,39 @@
 #include "drivers/terminal/terminal.h"
 #include "process/process.h"
 
+#include "drivers/keyboard/keyboard.h"
+
+#include "arch/i386/gdt/gdt.h"
+#include "arch/i386/idt/idt.h"
+
+#include "interrupts/pic/pic.h"
+#include "shell/shell.h"
+
 void aditi_kernel(void) {
-    terminal_clear();
-    terminal_write("\n");
-    terminal_write("  Welcome to AditiOS (v0.1.0)\n");
-    terminal_write("\n");
+  terminal_clear();
+  terminal_write("\n");
+  terminal_write("  Welcome to AditiOS (v0.1.0)\n");
+  terminal_write("\n");
 
-    // TODO:
-    // 1. Initialize GDT.
-    // 2. Initialize IDT.
-    // 3. Initialize TSS.
-    // 4. Initialize memory management.
-    // 5. Initialize process management.
-    // 6. Initialize system calls.
-    // 7. Load and execute the shell in Ring 3.
+  gdt_init();
 
-    process_execute("/bin/shell");
+  keyboard_init();
 
-    while (1) {
-        __asm__ volatile("hlt");
-    }
+  idt_init();
+
+  pic_init();
+
+  // Enable keyboard IRQ1
+  pic_clear_mask(1);
+
+  // Enable CPU interrupts
+  __asm__ volatile("sti");
+
+  // Start interactive shell
+
+  shell_start();
+
+  while (1) {
+    __asm__ volatile("hlt");
+  }
 }

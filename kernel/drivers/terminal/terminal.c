@@ -24,6 +24,8 @@ static inline void outb(u8 value, u16 port) {
   __asm__ volatile("outb %0, %1" : : "a"(value), "Nd"(port));
 }
 
+void set_font_color(long color) { terminal_color = color; }
+
 static void update_cursor(void) {
   u16 position = row * VGA_WIDTH + column;
 
